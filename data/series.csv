@@ -1,0 +1,31 @@
+item_id,title,media_type,genres,release_year,description
+s001,Stranger Things,series,Drama|Fantasy|Horror|Mystery|Sci-Fi,2016,A science-fiction mystery series
+s002,Breaking Bad,series,Crime|Drama|Thriller,2008,A crime drama series
+s003,Game of Thrones,series,Action|Adventure|Drama|Fantasy,2011,A fantasy adventure series
+s004,The Office,series,Comedy,2005,A workplace comedy series
+s005,Dark,series,Drama|Mystery|Sci-Fi|Thriller,2017,A science-fiction mystery series
+s006,Sherlock,series,Crime|Drama|Mystery,2010,A detective mystery series
+s007,The Boys,series,Action|Comedy|Crime|Sci-Fi,2019,A dark superhero series
+s008,Friends,series,Comedy|Romance,1994,A friends-and-relationships sitcom
+s009,The Last of Us,series,Action|Adventure|Drama|Horror,2023,A post-apocalyptic drama series
+s010,Black Mirror,series,Drama|Sci-Fi|Thriller,2011,A speculative science-fiction anthology
+s011,The Crown,series,Drama|War,2016,A historical royal drama
+s012,Peaky Blinders,series,Crime|Drama,2013,A period crime drama
+s013,Arcane,series,Action|Animation|Drama|Fantasy|Sci-Fi,2021,An animated fantasy series
+s014,Attack on Titan,series,Action|Animation|Drama|Fantasy,2013,An animated action fantasy series
+s015,The Queen's Gambit,series,Drama,2020,A character-focused chess drama
+s016,The Mandalorian,series,Action|Adventure|Fantasy|Sci-Fi,2019,A space adventure series
+s017,Wednesday,series,Comedy|Fantasy|Mystery,2022,A supernatural mystery comedy
+s018,The Haunting of Hill House,series,Drama|Horror|Mystery,2018,A supernatural horror drama
+s019,The Bear,series,Comedy|Drama,2022,A high-pressure kitchen drama
+s020,Money Heist,series,Action|Crime|Drama|Thriller,2017,A heist crime series
+s021,Severance,series,Drama|Mystery|Sci-Fi|Thriller,2022,A workplace science-fiction mystery
+s022,The Good Place,series,Comedy|Fantasy,2016,A philosophical fantasy comedy
+s023,One Piece,series,Action|Adventure|Comedy|Fantasy,1999,An adventure fantasy series
+s024,True Detective,series,Crime|Drama|Mystery|Thriller,2014,An anthology crime drama
+s025,House of the Dragon,series,Action|Adventure|Drama|Fantasy,2022,A fantasy political drama
+s026,The Witcher,series,Action|Adventure|Drama|Fantasy,2019,A fantasy action series
+s027,Better Call Saul,series,Crime|Drama,2015,A legal crime drama
+s028,The Boys Presents Diabolical,series,Action|Animation|Comedy|Sci-Fi,2022,An animated superhero anthology
+s029,Andor,series,Action|Adventure|Drama|Sci-Fi,2022,A science-fiction adventure drama
+s030,The Walking Dead,series,Drama|Horror|Thriller,2010,A post-apocalyptic horror drama
