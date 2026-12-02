@@ -2,10 +2,10 @@
 
 ## Included starter catalogue
 - `movies.csv`: 50 hand-curated starter movie entries.
-- `series.csv`: 30 series entries retained as reference catalogue data. The current website recommends movies only.
-- Demo interactions are generated deterministically by `cinematch.data.generate_demo_interactions()` when no MovieLens data or local demo CSV is available. They represent fictional users and are **synthetic**, not real audience ratings.
+- `series.csv`: retained data for a possible future extension; the current CineMatch experience recommends movies only.
+- `sample_ratings.csv`: generated demo interactions for 180 fictional demo users. These ratings are **synthetic** and exist only to let the classifier and Guest Mode work offline. They are not real audience ratings.
 
-The starter catalogue is intentionally small. It does not include official posters, critic scores, streaming availability, or a live rating feed.
+The starter movie catalogue is intentionally small. It does not include official posters, critic scores, streaming availability, or a live rating feed.
 
 ## Optional real MovieLens ratings
 Run `python scripts/download_movielens.py` on a machine with internet access. The script downloads GroupLens MovieLens Latest Small to `data/movielens/ml-latest-small/`, then run `python scripts/train_model.py`.

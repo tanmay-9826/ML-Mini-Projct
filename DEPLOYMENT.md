@@ -1,29 +1,12 @@
-# Deployment notes
+# Deployment
 
-## Public web-service deployment
+The app builds its Random Forest model on first startup if `models/classifier.joblib` is absent. A fresh clone therefore does not need a large binary model file. By default it trains using clearly labelled synthetic demonstration interactions generated from the starter movie catalogue. To train with real MovieLens ratings, download the dataset and run the training script before deploying, or include that dataset in the deployment build without committing it to GitHub.
 
-This repository contains a Flask application and a Procfile for platforms that support Python web services.
-
-Use these settings:
+## Generic Python web service
 - Build command: `pip install -r requirements.txt`
 - Start command: `gunicorn app:app`
+- Environment variable: set `CINEMATCH_SECRET_KEY` to a long random secret.
 
-Set the following environment variable in the hosting provider's dashboard:
-- `CINEMATCH_SECRET_KEY`: a long, random secret value generated for this deployment.
+The `Procfile` contains the Gunicorn start command. Do not commit `.env` files, API keys, passwords or credentials. The SQLite profile database is local to the app instance and may reset on hosts with ephemeral storage. This prototype does not provide password-based accounts.
 
-Do not use the example value from `.env.example` in a real deployment. Never commit real API keys, passwords, or secret values.
-
-## Data and model startup
-The app loads the model when it starts. If no trained model is present, it generates synthetic demonstration interactions and trains a Random Forest classifier automatically. This keeps the starter deployment self-contained.
-
-To train on MovieLens instead, download the dataset and run the training script before deploying. The downloaded dataset and generated model files are ignored by Git and should not be uploaded.
-
-## Storage limitation
-The current profile store uses a local SQLite database. Hosting platforms with ephemeral filesystems may reset profile data when instances restart or are replaced. This is an academic prototype; persistent multi-user profiles would need managed database storage and a proper authentication system.
-
-## After deployment
-Test both user flows:
-1. Create a profile, select favourite genres and at least three movies, then generate recommendations.
-2. Open Guest Mode and confirm that the ranked movies appear.
-
-The current site recommends movies. The series CSV is reference catalogue data for a possible later extension; the MovieLens training dataset contains movies, not series ratings.
+After deployment, test Guest Mode and the personalized flow (profile name, genre selection, at least three liked movies, recommendations).

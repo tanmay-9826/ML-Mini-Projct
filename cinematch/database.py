@@ -58,6 +58,7 @@ def get_profile(session_id: str) -> dict[str, Any]:
         "display_name": row["display_name"] if row else "",
         "favorite_genres": json.loads(row["favorite_genres"]) if row else [],
         "liked_movie_ids": [entry["item_id"] for entry in likes],
+        # The model uses 5-star positive examples for the titles selected in onboarding.
         "ratings": [
             {"item_id": entry["item_id"], "rating": float(entry["rating"])}
             for entry in likes
@@ -75,6 +76,7 @@ def save_preferences(session_id: str, display_name: str, genres: list[str]):
 
 
 def save_liked_movies(session_id: str, item_ids: list[str]):
+    """Replace the onboarding taste examples with the titles the user selected as liked."""
     with connect() as db:
         db.execute("DELETE FROM user_ratings WHERE session_id=?", (session_id,))
         db.executemany(

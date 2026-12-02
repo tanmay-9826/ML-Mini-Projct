@@ -17,9 +17,16 @@ def main() -> None:
     DEST.mkdir(parents=True, exist_ok=True)
     archive_path = ROOT / "data" / "movielens" / "ml-latest-small.zip"
     temp_path = archive_path.with_suffix(".download")
+
     print("Downloading MovieLens Latest Small from GroupLens...")
-    request = urllib.request.Request(URL, headers={"User-Agent": "CineMatch educational project"})
+    request = urllib.request.Request(
+        URL,
+        headers={"User-Agent": "CineMatch educational project"},
+    )
+    # Use the CA bundle installed by certifi instead of relying on a missing
+    # or incomplete certificate store in some Windows Python installations.
     ssl_context = ssl.create_default_context(cafile=certifi.where())
+
     try:
         with urllib.request.urlopen(request, timeout=60, context=ssl_context) as response:
             temp_path.write_bytes(response.read())

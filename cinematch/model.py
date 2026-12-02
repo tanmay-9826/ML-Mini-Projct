@@ -40,12 +40,8 @@ def build_feature_frame(
     is available to subtract or leak into the feature values.
     """
     item_map = catalog.set_index("item_id").to_dict("index")
-    targets = target_interactions[
-        target_interactions["item_id"].isin(item_map)
-    ].copy().reset_index(drop=True)
-    history = history_interactions[
-        history_interactions["item_id"].isin(item_map)
-    ].copy()
+    targets = target_interactions[target_interactions["item_id"].isin(item_map)].copy().reset_index(drop=True)
+    history = history_interactions[history_interactions["item_id"].isin(item_map)].copy()
     if len(targets) == 0:
         raise ValueError("No usable target interactions were found for feature generation.")
 
@@ -55,9 +51,7 @@ def build_feature_frame(
     genre_totals: dict[tuple[str, str], float] = {}
     genre_counts: dict[tuple[str, str], int] = {}
     for row in history.itertuples(index=False):
-        item_genres = [
-            g for g in str(item_map[row.item_id].get("genres", "")).split("|") if g
-        ]
+        item_genres = [g for g in str(item_map[row.item_id].get("genres", "")).split("|") if g]
         for genre in item_genres:
             key = (str(row.userId), genre)
             genre_totals[key] = genre_totals.get(key, 0.0) + float(row.rating)
@@ -67,9 +61,7 @@ def build_feature_frame(
     labels = []
     for row in targets.itertuples(index=False):
         item = item_map[row.item_id]
-        item_genres = set(
-            g for g in str(item.get("genres", "")).split("|") if g
-        )
+        item_genres = set(g for g in str(item.get("genres", "")).split("|") if g)
         user_key = str(row.userId)
         item_key = str(row.item_id)
         user_stats = user_groups.get(user_key, {"sum": 0.0, "count": 0})
@@ -111,15 +103,11 @@ def train_and_save() -> dict:
     catalog = load_catalog()
     interactions, source = load_training_interactions()
     genres = get_genres(catalog)
-    interactions = interactions[
-        interactions["item_id"].isin(set(catalog["item_id"]))
-    ].copy().reset_index(drop=True)
+    interactions = interactions[interactions["item_id"].isin(set(catalog["item_id"]))].copy().reset_index(drop=True)
     if len(interactions) < 30:
         raise ValueError("Not enough interaction rows to train. At least 30 are required.")
 
-    all_labels = (
-        pd.to_numeric(interactions["rating"], errors="coerce").fillna(0) >= 4.0
-    ).astype(int)
+    all_labels = (pd.to_numeric(interactions["rating"], errors="coerce").fillna(0) >= 4.0).astype(int)
     train_indices, test_indices = train_test_split(
         np.arange(len(interactions)),
         test_size=0.2,
@@ -129,18 +117,14 @@ def train_and_save() -> dict:
     train_interactions = interactions.iloc[train_indices].reset_index(drop=True)
     test_interactions = interactions.iloc[test_indices].reset_index(drop=True)
 
+    # Validate only with training-history aggregates. Test ratings never enter
+    # the features used to evaluate the held-out rows.
     X_train, y_train, _ = build_feature_frame(
-        catalog,
-        train_interactions,
-        train_interactions,
-        genres,
+        catalog, train_interactions, train_interactions, genres,
         subtract_target_from_history=True,
     )
     X_test, y_test, _ = build_feature_frame(
-        catalog,
-        test_interactions,
-        train_interactions,
-        genres,
+        catalog, test_interactions, train_interactions, genres,
         subtract_target_from_history=False,
     )
 
@@ -166,11 +150,10 @@ def train_and_save() -> dict:
         "evaluation": "Random interaction holdout; test features use training interactions only",
     }
 
+    # Refit the deployed classifier on all available interactions after
+    # calculating holdout metrics, so the final model can use the full dataset.
     X_full, y_full, usable_interactions = build_feature_frame(
-        catalog,
-        interactions,
-        interactions,
-        genres,
+        catalog, interactions, interactions, genres,
         subtract_target_from_history=True,
     )
     final_classifier = RandomForestClassifier(
@@ -183,27 +166,17 @@ def train_and_save() -> dict:
     )
     final_classifier.fit(X_full, y_full)
 
-    item_stats = (
-        usable_interactions.groupby("item_id")["rating"]
-        .agg(["mean", "count"])
-        .to_dict("index")
-    )
+    item_stats = usable_interactions.groupby("item_id")["rating"].agg(["mean", "count"]).to_dict("index")
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    joblib.dump(
-        {
-            "model": final_classifier,
-            "feature_columns": list(X_full.columns),
-            "genres": genres,
-            "item_stats": item_stats,
-            "metrics": metrics,
-            "source": source,
-        },
-        MODEL_PATH,
-    )
-    METADATA_PATH.write_text(
-        json.dumps({"metrics": metrics, "genres": genres}, indent=2),
-        encoding="utf-8",
-    )
+    joblib.dump({
+        "model": final_classifier,
+        "feature_columns": list(X_full.columns),
+        "genres": genres,
+        "item_stats": item_stats,
+        "metrics": metrics,
+        "source": source,
+    }, MODEL_PATH)
+    METADATA_PATH.write_text(json.dumps({"metrics": metrics, "genres": genres}, indent=2), encoding="utf-8")
     return metrics
 
 
@@ -213,12 +186,7 @@ def load_bundle() -> dict:
     return joblib.load(MODEL_PATH)
 
 
-def make_user_profile(
-    favorite_genres: list[str],
-    ratings: list[dict],
-    catalog: pd.DataFrame,
-    genres: list[str],
-) -> dict:
+def make_user_profile(favorite_genres: list[str], ratings: list[dict], catalog: pd.DataFrame, genres: list[str]) -> dict:
     item_map = catalog.set_index("item_id").to_dict("index")
     totals = {g: 0.0 for g in genres}
     counts = {g: 0 for g in genres}
@@ -266,35 +234,25 @@ def recommend(
     candidates = catalog.copy()
     if media_type in {"movie", "series"}:
         candidates = candidates[candidates["media_type"] == media_type]
-    candidates = candidates[
-        ~candidates["item_id"].astype(str).isin(excluded_ids)
-    ]
+    candidates = candidates[~candidates["item_id"].astype(str).isin(excluded_ids)]
     if candidates.empty:
         return []
 
     feature_rows = []
     for item in candidates.to_dict("records"):
-        genres_for_item = set(
-            g for g in str(item.get("genres", "")).split("|") if g
-        )
+        genres_for_item = set(g for g in str(item.get("genres", "")).split("|") if g)
         stats = item_stats.get(str(item["item_id"]), {})
         features = {}
         for genre in genres:
             features[f"item_genre_{genre}"] = 1.0 if genre in genres_for_item else 0.0
-            features[f"user_pref_{genre}"] = float(
-                profile["genre_preferences"].get(genre, 3.0)
-            )
+            features[f"user_pref_{genre}"] = float(profile["genre_preferences"].get(genre, 3.0))
         features["item_avg_rating"] = float(stats.get("mean", 3.5))
         features["item_log_popularity"] = math.log1p(float(stats.get("count", 0)))
         features["release_year"] = float(item.get("release_year", 0) or 0)
         features["user_avg_rating"] = float(profile.get("average_rating", 3.5))
         feature_rows.append(features)
 
-    matrix = (
-        pd.DataFrame(feature_rows)
-        .reindex(columns=feature_columns, fill_value=0.0)
-        .fillna(0.0)
-    )
+    matrix = pd.DataFrame(feature_rows).reindex(columns=feature_columns, fill_value=0.0).fillna(0.0)
     if hasattr(model, "predict_proba"):
         class_positions = list(model.classes_)
         like_index = class_positions.index(1) if 1 in class_positions else 0
@@ -305,9 +263,7 @@ def recommend(
     results = []
     favorite_genres = profile["favorite_genres"]
     for item, score in zip(candidates.to_dict("records"), scores):
-        item_genres = [
-            g for g in str(item.get("genres", "")).split("|") if g
-        ]
+        item_genres = [g for g in str(item.get("genres", "")).split("|") if g]
         matches = [g for g in item_genres if g in favorite_genres]
         reason = "Based on the movies you selected"
         if matches:
@@ -322,8 +278,5 @@ def recommend(
             "score": round(float(score) * 100),
             "reason": reason,
         })
-    results.sort(
-        key=lambda row: (row["score"], row["release_year"]),
-        reverse=True,
-    )
+    results.sort(key=lambda row: (row["score"], row["release_year"]), reverse=True)
     return results[:limit]
