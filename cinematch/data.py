@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import random
 import re
 from pathlib import Path
+
 import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -36,8 +38,39 @@ def load_catalog() -> pd.DataFrame:
     return catalog.drop_duplicates("item_id").reset_index(drop=True)
 
 
+def generate_demo_interactions(catalog: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Create deterministic synthetic ratings for an offline demonstration."""
+    catalog = catalog if catalog is not None else load_catalog()
+    movies = catalog[catalog["media_type"] == "movie"].reset_index(drop=True)
+    rng = random.Random(84)
+    genres = sorted({
+        genre
+        for cell in movies["genres"]
+        for genre in str(cell).split("|")
+        if genre
+    })
+    rows = []
+    for user_id in range(1, 181):
+        preferences = set(rng.sample(genres, k=min(rng.randint(2, 5), len(genres))))
+        chosen = rng.sample(
+            movies.to_dict("records"),
+            k=min(30, len(movies)),
+        )
+        for item in chosen:
+            item_genres = set(str(item["genres"]).split("|"))
+            overlap = len(item_genres & preferences) / max(1, len(item_genres))
+            raw_rating = 1.75 + 4.7 * overlap + rng.gauss(0, 0.68)
+            rating = max(1, min(5, round(raw_rating * 2) / 2))
+            rows.append({
+                "userId": str(user_id),
+                "item_id": str(item["item_id"]),
+                "rating": rating,
+            })
+    return pd.DataFrame(rows)
+
+
 def load_training_interactions() -> tuple[pd.DataFrame, str]:
-    """Prefer real MovieLens interactions; otherwise use the labelled demo sample."""
+    """Prefer MovieLens ratings; otherwise generate clearly-labelled demo interactions."""
     ratings_path = MOVIELENS_DIR / "ratings.csv"
     if ratings_path.exists():
         ratings = pd.read_csv(ratings_path)
@@ -49,10 +82,13 @@ def load_training_interactions() -> tuple[pd.DataFrame, str]:
         return interactions, "MovieLens Latest Small (real movie ratings)"
 
     demo_path = DATA_DIR / "sample_ratings.csv"
-    ratings = pd.read_csv(demo_path)
-    interactions = pd.DataFrame({
-        "userId": ratings["userId"].astype(str),
-        "item_id": ratings["item_id"].astype(str),
-        "rating": pd.to_numeric(ratings["rating"], errors="coerce"),
-    }).dropna()
+    if demo_path.exists():
+        ratings = pd.read_csv(demo_path)
+        interactions = pd.DataFrame({
+            "userId": ratings["userId"].astype(str),
+            "item_id": ratings["item_id"].astype(str),
+            "rating": pd.to_numeric(ratings["rating"], errors="coerce"),
+        }).dropna()
+    else:
+        interactions = generate_demo_interactions()
     return interactions, "CineMatch synthetic demo interactions"
