@@ -1,31 +1,34 @@
 # CineMatch — Movie Recommendation System
 
-A single-page, classification-based movie recommender built with Flask and a Random Forest classifier.
+CineMatch is a single-page, classification-based movie recommender built with Python, Flask, and a Random Forest classifier.
 
-Users can create a lightweight taste profile by entering a name, selecting favourite genres, and choosing at least three movies they already like. CineMatch predicts Like probabilities for other movies and ranks recommendations. Guest Mode skips profile setup and ranks movies using audience ratings and rating counts.
+## User experience
 
-## Features
-- Single-page onboarding and recommendations flow
-- Profile name and favourite genre selection
-- Searchable movie selection
-- Random Forest classification for personalized ranking
-- Guest Mode with Bayesian weighted-rating ranking
-- Offline starter data and pre-trained demo model
-- Optional MovieLens Latest Small download and retraining
+### Personalised mode
+1. Enter a profile name.
+2. Select favourite genres.
+3. Pick at least three movies you already like.
+4. CineMatch creates a taste profile from those choices and ranks other movies using the trained classifier.
 
-## Run locally (Windows PowerShell)
+### Guest Mode
+Skip profile setup and browse movies ranked by audience ratings. CineMatch uses a Bayesian weighted-rating score so that a high score with very few ratings does not automatically outrank a well-rated title with more ratings.
 
-```powershell
-python -m venv .venv
-.venv\\Scripts\\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python app.py
-```
+## Machine-learning approach
+- **Task:** Binary classification — Like (1) or Not Like (0).
+- **Model:** Random Forest Classifier (scikit-learn).
+- **Target:** Ratings of 4.0 or higher are Like; ratings below 4.0 are Not Like.
+- **Features:** Genre indicators, user genre-rating preferences, movie average rating, rating count, release year, and user average rating.
+- **Recommendation:** Predicted probability of Like is used to rank candidate movies.
 
-Open http://127.0.0.1:5000.
+The displayed percentage is a model score, not a guarantee that a person will enjoy a title. This is an educational classification-based recommender, not a collaborative-filtering system.
 
-## Train with MovieLens
+## Dataset
+The starter catalogue contains 50 hand-curated movies and a separate 30-title series reference catalogue. The current website recommends **movies**.
+
+On first run, if MovieLens is not available, CineMatch generates deterministic synthetic interactions for an offline demonstration and trains the model automatically. These generated ratings are not real user feedback or real audience scores. Guest Mode will therefore show synthetic sample statistics until you download MovieLens and retrain.
+
+### Optional real MovieLens dataset
+MovieLens Latest Small is downloaded locally and is not stored in this repository. It contains movie ratings, not TV-series rating history.
 
 ```powershell
 python -m pip install --upgrade certifi
@@ -33,14 +36,32 @@ python scripts/download_movielens.py
 python scripts/train_model.py
 ```
 
-MovieLens Latest Small contains movie ratings, not TV-series ratings. The current recommendation experience focuses on movies; `data/series.csv` is retained as catalogue data for a later extension.
+The downloader validates HTTPS certificates using certifi. The generated dataset folder and trained model artifacts are excluded by .gitignore.
 
-## Machine-learning details
-- Task: binary classification (Like = 1, Not Like = 0)
-- Model: Random Forest Classifier
-- Label: ratings >= 4.0 are Like; ratings below 4.0 are Not Like
-- Model probabilities are ranking scores, not guarantees of enjoyment
-- Bundled `data/sample_ratings.csv` is synthetic demonstration data; it is not real user feedback
+Source: [GroupLens MovieLens Latest](https://grouplens.org/datasets/movielens/latest/). Review the dataset's terms before reuse or redistribution.
+
+## Run locally on Windows
+
+Open PowerShell in the repository folder:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open http://127.0.0.1:5000. The first launch trains the starter classifier automatically if no model file is present.
+
+If PowerShell blocks environment activation, use the environment's Python directly:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe app.py
+```
+
+You can also run run_windows.bat.
 
 ## Tests
 
@@ -48,25 +69,27 @@ MovieLens Latest Small contains movie ratings, not TV-series ratings. The curren
 python -m unittest tests.py -v
 ```
 
-## Deployment
-See [DEPLOYMENT.md](DEPLOYMENT.md). Set a strong `CINEMATCH_SECRET_KEY` environment variable on the hosting platform.
+## Deploy as a Python web service
+
+- **Build command:** pip install -r requirements.txt
+- **Start command:** gunicorn app:app
+- **Environment variable:** CINEMATCH_SECRET_KEY — set a long, random secret on the hosting platform.
+
+Do not use the example secret from .env.example in a real deployment. The current SQLite profile store is a lightweight academic prototype; a hosting platform with ephemeral storage may reset profiles when an instance is replaced. Persistent profiles would require managed storage and a full authentication layer.
 
 ## Project structure
 
 ```text
 app.py
 cinematch/
+  __init__.py
   data.py
   database.py
   model.py
 data/
   movies.csv
   series.csv
-  sample_ratings.csv
   DATASET_NOTES.md
-models/
-  classifier.joblib
-  metadata.json
 scripts/
   download_movielens.py
   generate_demo_data.py
@@ -75,6 +98,13 @@ static/
   css/style.css
   js/app.js
 templates/index.html
+tests.py
+MODEL_CARD.md
+DEPLOYMENT.md
+Procfile
+requirements.txt
 ```
 
-MovieLens dataset: GroupLens Research, University of Minnesota — https://grouplens.org/datasets/movielens/latest/
+## Credits
+
+MovieLens dataset: GroupLens Research, University of Minnesota. The starter data generator is synthetic and is used only for demonstration.
