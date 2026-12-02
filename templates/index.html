@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="CineMatch learns your movie taste and finds your next favourite film.">
+  <title>CineMatch — Find your next favourite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CineMatch home"><span class="brand-icon">C</span><span>Cine<span>Match</span></span></a>
+    <div class="top-actions"><span class="top-note">A little more personal. A lot more cinematic.</span><button class="button button-ghost" id="guest-top">Explore as guest <span>↗</span></button></div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL MOVIE COMPASS</div>
+        <h1>Find the films<br>that feel <em>like you.</em></h1>
+        <p>Tell CineMatch what you love. Pick a few films that have your kind of story, and let the recommendation model find what you should watch next.</p>
+        <div class="hero-proof"><span class="proof-icon">✦</span><span>Built around your taste, not just what's trending.</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="film-card film-back"><span>THE NEXT<br>CHAPTER</span><small>YOUR WATCHLIST AWAITS</small></div>
+        <div class="film-card film-front"><div class="film-sun"></div><span class="film-front-kicker">A STORY FOR YOU</span><strong>YOUR<br>NEXT<br><i>FAVOURITE.</i></strong><small>CINEMATCH PICKS</small></div>
+        <div class="floating-star">✦</div><div class="floating-note"><span>✧</span> Taste, decoded.</div>
+      </div>
+    </section>
+
+    <section class="setup-card" id="setup">
+      <div class="setup-heading"><div><div class="eyebrow">LET'S GET TO KNOW YOU</div><h2>Build your movie taste profile</h2><p>Just three small things. No long forms, no star ratings.</p></div><div class="step-pill"><span>01</span> PERSONALISE</div></div>
+
+      <div class="form-block name-block">
+        <label for="profile-name" class="field-label">WHAT SHOULD WE CALL YOU?</label>
+        <input id="profile-name" class="text-input" type="text" maxlength="40" placeholder="Enter your profile name" value="{{ profile.display_name if profile.display_name != 'Movie Fan' else '' }}" autocomplete="nickname">
+      </div>
+
+      <div class="form-block">
+        <div class="field-heading"><label class="field-label">WHICH GENRES DO YOU ENJOY?</label><span class="field-hint" id="genre-count">{{ profile.favorite_genres|length }} selected</span></div>
+        <div class="genre-grid" id="genre-grid">
+          {% for genre in genres %}<button type="button" class="genre-chip {% if genre in profile.favorite_genres %}selected{% endif %}" data-genre="{{ genre }}">{{ genre }}<span>✓</span></button>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-block movie-picker-block">
+        <div class="field-heading"><label class="field-label">PICK AT LEAST 3 MOVIES YOU ALREADY LOVE</label><span class="field-hint" id="pick-count">{{ selected_movies|length }} selected</span></div>
+        <p class="field-description">These are your taste clues. Choose movies similar to the kind of films you want more of.</p>
+        <div class="search-wrap"><span class="search-icon">⌕</span><input id="movie-search" class="text-input search-input" type="search" placeholder="Search for a movie… e.g. Inception, Toy Story" autocomplete="off"><div class="search-results" id="search-results"></div></div>
+        <div class="selected-area"><div class="selected-label">YOUR SELECTED MOVIES</div><div class="selected-movies" id="selected-movies"><div class="selected-empty">Your picks will appear here. Select from the suggestions below or search for a title.</div></div></div>
+        <div class="quick-picks-heading"><span>NEED A STARTING POINT?</span><span>POPULAR MOVIES</span></div>
+        <div class="featured-grid" id="featured-grid">
+          {% for item in featured %}
+          <button type="button" class="featured-movie" data-id="{{ item.item_id }}" data-title="{{ item.title }}" data-year="{{ item.release_year }}" data-genres="{{ item.genres|join(',') }}">
+            <span class="featured-monogram">{{ item.title.split()[:2]|map('first')|join|upper }}</span>
+            <span class="featured-info"><strong>{{ item.title }}</strong><small>{% if item.release_year %}{{ item.release_year }} · {% endif %}{{ item.genres[:2]|join(' / ') }}</small></span>
+            <span class="featured-add">+</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="setup-footer"><div class="validation-message" id="validation-message" role="status">Choose your genres and at least 3 movies to build your profile.</div><button class="button button-primary" id="recommend-button">Find my recommendations <span>→</span></button></div>
+    </section>
+
+    <section class="results-section" id="results-section" hidden>
+      <div class="results-header"><div><div class="eyebrow" id="results-eyebrow">YOUR PERSONALIZED LINE-UP</div><h2 id="results-title">Made for your kind of movie night.</h2><p id="results-subtitle">Ranked by the CineMatch recommendation model.</p></div><div class="results-mode" id="results-mode"><span class="mode-dot"></span> PERSONALIZED</div></div>
+      <div class="results-grid" id="results-grid"></div>
+      <div class="results-bottom"><span id="results-footnote">Your selected movies are excluded from these recommendations.</span><button class="button button-outline" id="edit-profile">Edit my taste <span>↗</span></button></div>
+    </section>
+
+    <section class="guest-note"><div class="guest-note-icon">✧</div><div><strong>Just browsing?</strong><p>Guest Mode skips the profile and shows movies with the highest audience ratings.</p></div><button class="text-button" id="guest-bottom">Show top-rated movies <span>→</span></button></section>
+  </main>
+
+  <footer class="footer"><a class="brand" href="/"><span class="brand-icon">C</span><span>Cine<span>Match</span></span></a><span>Made for movie lovers.</span><span class="footer-tech">MACHINE LEARNING · RANDOM FOREST CLASSIFICATION</span></footer>
+
+  <script>
+    window.CINEMATCH_BOOTSTRAP = {
+      featured: {{ featured|tojson }},
+      selectedMovies: {{ selected_movies|tojson }},
+      favoriteGenres: {{ profile.favorite_genres|tojson }},
+      modelSource: {{ model_source|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
