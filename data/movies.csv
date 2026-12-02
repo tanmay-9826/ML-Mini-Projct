@@ -1,0 +1,51 @@
+item_id,title,media_type,genres,release_year,description
+m001,Inception,movie,Action|Sci-Fi|Thriller,2010,A mind-bending science-fiction thriller
+m002,The Dark Knight,movie,Action|Crime|Drama,2008,A superhero crime drama
+m003,Interstellar,movie,Adventure|Drama|Sci-Fi,2014,A space exploration drama
+m004,The Matrix,movie,Action|Sci-Fi,1999,A science-fiction action classic
+m005,Parasite,movie,Comedy|Drama|Thriller,2019,A dark social thriller
+m006,The Shawshank Redemption,movie,Drama|Crime,1994,A prison drama about hope
+m007,The Godfather,movie,Crime|Drama,1972,A crime family saga
+m008,Spirited Away,movie,Animation|Adventure|Fantasy,2001,An animated fantasy adventure
+m009,Your Name,movie,Animation|Drama|Fantasy|Romance,2016,An animated romantic fantasy
+m010,La La Land,movie,Comedy|Drama|Musical|Romance,2016,A musical romantic drama
+m011,Get Out,movie,Horror|Mystery|Thriller,2017,A psychological horror mystery
+m012,The Conjuring,movie,Horror|Mystery|Thriller,2013,A supernatural horror story
+m013,Knives Out,movie,Comedy|Crime|Drama|Mystery,2019,A modern murder mystery
+m014,Whiplash,movie,Drama|Musical,2014,A music-focused psychological drama
+m015,Gladiator,movie,Action|Adventure|Drama,2000,An ancient-world action epic
+m016,The Lord of the Rings The Fellowship of the Ring,movie,Adventure|Fantasy,2001,A high fantasy adventure
+m017,Jurassic Park,movie,Adventure|Sci-Fi|Thriller,1993,A science-fiction adventure
+m018,The Grand Budapest Hotel,movie,Comedy|Drama,2014,A stylized comedy drama
+m019,The Social Network,movie,Drama,2010,A technology startup drama
+m020,The Silence of the Lambs,movie,Crime|Drama|Thriller,1991,A crime psychological thriller
+m021,Spider-Man Into the Spider-Verse,movie,Action|Adventure|Animation|Sci-Fi,2018,An animated superhero adventure
+m022,Coco,movie,Animation|Adventure|Comedy|Drama,2017,An animated family adventure
+m023,The Martian,movie,Adventure|Drama|Sci-Fi,2015,A survival science-fiction story
+m024,Arrival,movie,Drama|Mystery|Sci-Fi,2016,A thoughtful first-contact drama
+m025,John Wick,movie,Action|Crime|Thriller,2014,An action revenge thriller
+m026,The Notebook,movie,Drama|Romance,2004,A romantic drama
+m027,Pride and Prejudice,movie,Drama|Romance,2005,A period romantic drama
+m028,The Hangover,movie,Comedy,2009,A comedy about a chaotic trip
+m029,Superbad,movie,Comedy,2007,A coming-of-age comedy
+m030,The Exorcist,movie,Horror,1973,A classic supernatural horror film
+m031,Mad Max Fury Road,movie,Action|Adventure|Sci-Fi,2015,A post-apocalyptic action film
+m032,The Departed,movie,Crime|Drama|Thriller,2006,A crime thriller
+m033,Life of Pi,movie,Adventure|Drama|Fantasy,2012,A survival fantasy adventure
+m034,Inside Out,movie,Animation|Comedy|Drama,2015,An animated family comedy drama
+m035,The Pianist,movie,Drama|War,2002,A wartime historical drama
+m036,The Imitation Game,movie,Drama|Thriller|War,2014,A historical codebreaking drama
+m037,The Truman Show,movie,Comedy|Drama|Sci-Fi,1998,A science-fiction comedy drama
+m038,The Wolf of Wall Street,movie,Comedy|Crime|Drama,2013,A financial crime comedy drama
+m039,Edge of Tomorrow,movie,Action|Sci-Fi,2014,A time-loop science-fiction action film
+m040,The Shining,movie,Horror|Thriller,1980,A psychological horror film
+m041,1917,movie,Drama|War,2019,A continuous-shot war drama
+m042,Everything Everywhere All at Once,movie,Action|Adventure|Comedy|Sci-Fi,2022,A multiverse action comedy
+m043,The Babadook,movie,Drama|Horror|Thriller,2014,A psychological horror drama
+m044,The Princess Bride,movie,Adventure|Comedy|Fantasy|Romance,1987,A fantasy adventure comedy
+m045,The Incredibles,movie,Action|Adventure|Animation|Comedy,2004,An animated superhero family film
+m046,The Pursuit of Happyness,movie,Drama,2006,A biographical inspirational drama
+m047,Blade Runner 2049,movie,Drama|Mystery|Sci-Fi,2017,A science-fiction mystery
+m048,Train to Busan,movie,Action|Horror|Thriller,2016,A zombie action thriller
+m049,The Prestige,movie,Drama|Mystery|Thriller,2006,A mystery thriller about rival magicians
+m050,Amelie,movie,Comedy|Romance,2001,A French romantic comedy
