@@ -6,4 +6,7 @@ instance/*.db
 instance/*.db-shm
 instance/*.db-wal
 data/movielens/
+data/sample_ratings.csv
+models/*.joblib
+models/metadata.json
 .env
